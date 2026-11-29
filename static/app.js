@@ -1,5 +1,6 @@
 (() => {
 'use strict';
+const BUILD = (document.currentScript && new URL(document.currentScript.src).searchParams.get('v')) || 'dev';
 
 /* ---------- Helfer ---------- */
 const $ = (s, el = document) => el.querySelector(s);
@@ -452,7 +453,7 @@ function renderSettings() {
   $('#view').replaceChildren(
     h('section', { class: 'card' }, h('h2', {}, 'Darstellung'), seg),
     h('section', { class: 'card' }, h('h2', {}, 'Passwort ändern'), passwordForm()),
-    h('section', { class: 'card' }, h('h2', {}, 'Konto'), h('p', { class: 'muted' }, `Angemeldet als ${S.me.username}`), btn('Abmelden', 'tonal', logout)));
+    h('section', { class: 'card' }, h('h2', {}, 'Konto'), h('p', { class: 'muted' }, `Angemeldet als ${S.me.username} · Build ${BUILD}`), btn('Abmelden', 'tonal', logout)));
 }
 
 /* ---------- Start ---------- */

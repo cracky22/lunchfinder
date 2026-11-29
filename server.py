@@ -15,7 +15,7 @@ import threading
 import time
 from datetime import date, timedelta
 
-from flask import Flask, g, jsonify, request
+from flask import Flask, Response, g, jsonify, request
 from flask_sock import Sock
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -95,6 +95,8 @@ def guard():
 def no_store(resp):
     if request.path.startswith("/api/"):
         resp.headers["Cache-Control"] = "no-store"
+    elif request.path.startswith("/static/"):
+        resp.headers["Cache-Control"] = "no-cache"      # immer per ETag prüfen
     return resp
 
 
@@ -509,8 +511,13 @@ def items_clear():
 # ---------------------------------------------------------------- Frontend
 @app.get("/")
 def index():
-    resp = app.send_static_file("index.html")
-    resp.headers["Cache-Control"] = "no-cache"
+    """index.html mit Versions-Parameter (mtime) an CSS/JS -> Browser/Proxy laden nach Updates neu."""
+    html = open(os.path.join(app.static_folder, "index.html"), encoding="utf-8").read()
+    for f in ("style.css", "app.js"):
+        v = int(os.path.getmtime(os.path.join(app.static_folder, f)))
+        html = html.replace(f"static/{f}", f"static/{f}?v={v}")
+    resp = Response(html, mimetype="text/html")
+    resp.headers["Cache-Control"] = "no-store"
     return resp
 
 
