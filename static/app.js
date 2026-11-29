@@ -52,7 +52,7 @@ const isoWeek = (d) => {
 };
 
 /* ---------- Zustand & API ---------- */
-const S = { me: null, users: [], plan: null, meals: [], shop: { stores: [], items: [] }, route: 'week', weekIdx: 0, mealFilter: '', live: false };
+const S = { me: null, users: [], plan: null, meals: [], shop: { stores: [], items: [] }, route: '', weekIdx: 0, mealFilter: '', live: false };
 let ws = null, wsRetry = 0, pingT = null;
 
 async function api(path, method = 'GET', body) {
@@ -137,6 +137,7 @@ function connectWS() {
 function showLogin() {
   if ($('#login')) return;
   document.querySelectorAll('dialog').forEach((d) => d.remove());
+  S.route = '';
   if (ws) { try { ws.close(); } catch { /* egal */ } }
   const u = h('input', { type: 'text', name: 'username', autocomplete: 'username', required: true, autocapitalize: 'none', autofocus: true });
   const p = h('input', { type: 'password', name: 'password', autocomplete: 'current-password', required: true });
@@ -193,7 +194,9 @@ function route() {
 
 /* ---------- Woche ---------- */
 function renderWeek() {
-  const v = $('#view'), P = S.plan, start = pd(P.start);
+  const v = $('#view'), P = S.plan;
+  if (!v || !P) return;                       // Oberfläche oder Plan noch nicht geladen
+  const start = pd(P.start);
   const ws0 = addDays(start, 7 * S.weekIdx);
   const seg = h('div', { class: 'seg' }, Array.from({ length: P.weeks }, (_, i) =>
     h('button', { type: 'button', class: i === S.weekIdx ? 'on' : '', onclick: () => { S.weekIdx = i; renderWeek(); } },
