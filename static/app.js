@@ -302,7 +302,7 @@ function editMeal(m) {
 
 function fillStores(sel, keep) {
   const cur = keep ?? sel.value;
-  sel.replaceChildren(h('option', { value: '' }, 'Ohne Markt'), S.shop.stores.map((s) => h('option', { value: s.id }, s.name)));
+  sel.replaceChildren(h('option', { value: '' }, 'Ohne Markt'), ...S.shop.stores.map((s) => h('option', { value: s.id }, s.name)));
   sel.value = S.shop.stores.some((s) => String(s.id) === String(cur)) ? cur : '';
 }
 
